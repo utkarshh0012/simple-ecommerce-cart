@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Shop</title>
+    <style>
+        body {
+            display: flex;
+            font-family: Arial;
+            margin: 0;
+        }
+
+        /* Product area */
+        .products {
+            width: 70%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .card {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .card img {
+            width: 100px;
+            height: 100px;
+        }
+
+        /* Cart sidebar */
+        .cart {
+            width: 30%;
+            border-left: 1px solid black;
+            padding: 10px;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid gray;
+            padding: 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Product list -->
+    <div class="products" id="productList"></div>
+
+    <!-- Cart -->
+    <div class="cart">
+        <h3>Your Cart</h3>
+        <div id="cartItems"></div>
+        <h4>Total: ₹<span id="total">0</span></h4>
+    </div>
+
+<script>
+    // Simple products
+    const products = [
+        { id: 1, title: "Laptop", price: 45000, rating: 4, img: "https://picsum.photos/100?1" },
+        { id: 2, title: "Headphones", price: 1500, rating: 3, img: "https://picsum.photos/100?2" },
+        { id: 3, title: "Keyboard", price: 700, rating: 4, img: "https://picsum.photos/100?3" },
+        { id: 4, title: "Mouse", price: 500, rating: 5, img: "https://picsum.photos/100?4" },
+        { id: 5, title: "Phone", price: 20000, rating: 4, img: "https://picsum.photos/100?5" },
+        { id: 6, title: "Watch", price: 1200, rating: 3, img: "https://picsum.photos/100?6" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function saveCart() {
+        localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function showProducts() {
+        let box = document.getElementById("productList");
+        products.forEach(p => {
+            box.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}">
+                    <h4>${p.title}</h4>
+                    <p>Rating: ${p.rating}</p>
+                    <p>Price: ₹${p.price}</p>
+                    <button onclick="addToCart(${p.id})">Add to Cart</button>
+                </div>
+            `;
+        });
+    }
+
+    function addToCart(id) {
+        let p = products.find(x => x.id === id);
+        cart.push(p);
+        saveCart();
+        showCart();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        saveCart();
+        showCart();
+    }
+
+    function showCart() {
+        let box = document.getElementById("cartItems");
+        box.innerHTML = "";
+        let total = 0;
+
+        cart.forEach((item, i) => {
+            total += item.price;
+            box.innerHTML += `
+                <div class="cart-item">
+                    <span>${item.title} - ₹${item.price}</span>
+                    <button onclick="removeItem(${i})">X</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("total").innerText = total;
+    }
+
+    showProducts();
+    showCart();
+</script>
+
+</body>
+</html>
